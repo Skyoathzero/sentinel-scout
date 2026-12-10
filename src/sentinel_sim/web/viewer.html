@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentinel Scout maze run</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body class="console">
+<aside class="operator">
+  <header class="operator__title">
+    <h1 class="title">Sentinel Scout</h1>
+    <p id="runLine" class="hint">Its own navigation software explores a simulated maze. The real wheels follow.</p>
+    <p id="statusLine" class="status">Waiting for the simulator</p>
+  </header>
+
+  <section class="operator__group" aria-labelledby="drivingHeading">
+    <h2 class="heading" id="drivingHeading">Who drives</h2>
+    <div class="segmented" role="group" aria-labelledby="drivingHeading">
+      <button type="button" id="modeAutonomous" aria-pressed="true">The robot</button>
+      <button type="button" id="modeManual" aria-pressed="false">You</button>
+    </div>
+    <div id="autonomousControls">
+      <button type="button" class="button button--go button--wide" id="exploreToggle">Start exploring</button>
+    </div>
+    <div id="manualControls" hidden>
+      <div class="keypad">
+        <button type="button" class="keycap keycap--forward" data-key="w" aria-label="Forward">W</button>
+        <button type="button" class="keycap keycap--left" data-key="a" aria-label="Turn left">A</button>
+        <button type="button" class="keycap keycap--back" data-key="s" aria-label="Backward">S</button>
+        <button type="button" class="keycap keycap--right" data-key="d" aria-label="Turn right">D</button>
+      </div>
+    </div>
+    <p class="hint" id="drivingHint">The robot drives to the unexplored edges of its own map until none are left.</p>
+  </section>
+
+  <section class="operator__group" aria-labelledby="motorHeading">
+    <h2 class="heading" id="motorHeading">Real motors</h2>
+    <p id="motorLine" class="status">Not connected</p>
+    <div class="row">
+      <button type="button" class="button button--arm" id="arm">Arm motors</button>
+      <button type="button" class="button button--stop" id="stop">Stop motors</button>
+    </div>
+    <label class="slider">Real wheel speed
+      <output id="gainOut" for="gain">2.0 x</output>
+      <input type="range" id="gain" min="1" max="3" step="0.1" value="2">
+    </label>
+    <p class="hint">Times the simulated wheel speed. Motor power stays under 50 %. Esc stops the motors.</p>
+    <p class="notice notice--fault" id="fault" hidden></p>
+  </section>
+
+  <section class="operator__group" aria-labelledby="mazeHeading">
+    <h2 class="heading" id="mazeHeading">Maze</h2>
+    <div class="row">
+      <label class="field">Seed<input type="number" id="seed" min="0" max="999999" inputmode="numeric"></label>
+      <button type="button" class="button" id="build">Build</button>
+      <button type="button" class="button button--quiet" id="random">Random</button>
+    </div>
+    <p class="hint">Building a maze restarts the run, which takes about 25 seconds, and disarms the motors.</p>
+  </section>
+
+  <p class="hint operator__board" id="boardLine">Orange Pi 4 Pro</p>
+</aside>
+
+<main class="views">
+  <section class="pane">
+    <header class="pane__head"><h2 class="heading">Simulated maze</h2><span class="pane__note" id="worldNote"></span></header>
+    <canvas id="world"></canvas>
+    <div class="pane__keys">
+      <span class="key key--hardware">robot, true position</span>
+      <span class="key key--lidar">LiDAR returns, 1080 beams, 6.6 turns a second</span>
+    </div>
+  </section>
+  <section class="pane">
+    <header class="pane__head"><h2 class="heading">The map the robot is building</h2><span class="pane__note">SLAM Toolbox, Nav2 and explore_lite on the Orange Pi</span></header>
+    <canvas id="map"></canvas>
+    <div class="pane__keys">
+      <span class="key">wall it has seen</span>
+      <span class="key key--computed">keep-out cost and planned path</span>
+      <span class="key key--outline">unexplored edge</span>
+      <span class="key key--lidar">laser, placed with its own position estimate</span>
+    </div>
+  </section>
+</main>
+
+<section class="telemetry" aria-label="Live readings">
+  <div class="pane">
+    <header class="pane__head"><h2 class="heading">Wheels</h2>
+      <span class="key key--computed">simulated</span><span class="key key--hardware">real: power sent, speed measured</span></header>
+    <div class="pane__body telemetry__drive">
+      <canvas id="wheels"></canvas>
+      <div class="meters">
+        <label>Left, sim</label><div class="meter"><i id="barSimL"></i></div><output id="outSimL">0 mm/s</output>
+        <label>Left, power</label><div class="meter meter--power"><i id="barDutyL"></i></div><output id="outDutyL">0 %</output>
+        <label>Left, measured</label><div class="meter meter--measured"><i id="barRealL"></i></div><output id="outRealL">no data</output>
+        <hr>
+        <label>Right, sim</label><div class="meter"><i id="barSimR"></i></div><output id="outSimR">0 mm/s</output>
+        <label>Right, power</label><div class="meter meter--power"><i id="barDutyR"></i></div><output id="outDutyR">0 %</output>
+        <label>Right, measured</label><div class="meter meter--measured"><i id="barRealR"></i></div><output id="outRealR">no data</output>
+      </div>
+    </div>
+  </div>
+  <div class="pane">
+    <header class="pane__head"><h2 class="heading">Motor controller link</h2><span class="pane__note">ESP32 serial</span></header>
+    <div class="pane__body"><pre class="log" id="serialLog">Waiting for the motor controller</pre></div>
+  </div>
+  <div class="pane">
+    <header class="pane__head"><h2 class="heading">Chassis shake</h2><span class="pane__note" id="imuNote">real IMU</span></header>
+    <div class="pane__body telemetry__shake">
+      <p class="hint" id="imuLine">The real IMU is not being read</p>
+      <canvas id="vibration"></canvas>
+    </div>
+  </div>
+  <div class="pane">
+    <header class="pane__head"><h2 class="heading">This run</h2></header>
+    <div class="pane__body">
+      <dl class="readout">
+        <dt>Driven</dt><dd id="statDistance">0.00 m</dd>
+        <dt>Mapped</dt><dd id="statArea">0 %</dd>
+        <dt>Command</dt><dd id="statCommand">none</dd>
+        <dt>Scans</dt><dd id="statScans">0</dd>
+        <dt>Wall hits</dt><dd id="statBlocked">none</dd>
+        <dt>Lost replies</dt><dd id="statLost">none</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+<script src="viewer.js"></script>
+</body>
+</html>

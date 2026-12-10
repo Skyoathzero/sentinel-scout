@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C COPYFILE_DISABLE=1
+
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+host="${SENTINEL_PI_HOST:-orangepi4pro}"
+remote_root=/home/orangepi/sentinel-scout-hardware
+ssh_options=(-o BatchMode=yes -o ConnectTimeout=10)
+cd "$repo"
+
+committed_revision() {
+  if [[ -n $(git status --porcelain) ]]; then
+    echo 'Commit the source before syncing/building; the Pi receives Git HEAD only.' >&2
+    return 1
+  fi
+  git rev-parse HEAD
+}
+
+case "${1:-help}" in
+  sync-layout)
+    revision=$(committed_revision)
+    payload=$(mktemp -d)
+    trap 'rm -rf -- "$payload"' EXIT
+    git archive HEAD README.md .gitignore \
+      hardware docs src/sentinel_serial src/sentinel_bringup \
+      src/sentinel_description src/sentinel_control src/sentinel_localization \
+      src/sentinel_navigation src/sentinel_imu src/sentinel_mission src/sentinel_gas \
+      src/sentinel_tether src/sentinel_tether_planner src/sentinel_sim \
+      | tar -xf - -C "$payload"
+    tar --no-xattrs -cf - -C "$payload" . | \
+      ssh "${ssh_options[@]}" "$host" "
+        set -eu
+        staging=\$(mktemp -d)
+        trap 'rm -rf -- \"\$staging\"' EXIT
+        tar -xf - -C \"\$staging\"
+        mkdir -p '$remote_root'
+        exec 9>'$remote_root/.build.lock'
+        flock -n 9 || { echo 'Another workspace sync/build is running.' >&2; exit 1; }
+        python3 \"\$staging/hardware/scripts/sync_layout.py\" \"\$staging\" '$remote_root'
+      "
+    echo "Synced application layout from $revision."
+    ;;
+  build-layout|check-layout)
+    action=${1%-layout}
+    ssh "${ssh_options[@]}" "$host" \
+      "bash '$remote_root/hardware/scripts/ros-layout.sh' '$action'"
+    ;;
+  inspect)
+    ssh "${ssh_options[@]}" "$host" python3 - < hardware/scripts/board_inventory.py
+    ;;
+  sync)
+    revision=$(committed_revision)
+    [[ $revision =~ ^[0-9a-f]{40}$ ]]
+    payload=$(mktemp -d)
+    trap 'rm -rf -- "$payload"' EXIT
+    git archive HEAD hardware src/sentinel_navigation src/sentinel_serial \
+      src/sentinel_bringup src/sentinel_description src/sentinel_control \
+      src/sentinel_localization src/sentinel_imu src/sentinel_mission src/sentinel_gas \
+      src/sentinel_tether src/sentinel_tether_planner src/sentinel_sim | tar -xf - -C "$payload"
+    explore_revision=$(git rev-parse HEAD:src/m-explore-ros2)
+    slam_revision=$(git rev-parse HEAD:src/slam_toolbox)
+    git -C src/m-explore-ros2 archive --prefix=src/m-explore-ros2/ \
+      "$explore_revision" explore explore_lite_msgs | tar -xf - -C "$payload"
+    git -C src/slam_toolbox archive --prefix=src/slam_toolbox/ \
+      "$slam_revision" CMake CMakeLists.txt package.xml LICENSE README.md \
+      lib include solvers src msg srv launch config solver_plugins.xml | tar -xf - -C "$payload"
+    (cd "$payload"; git apply --directory=src/slam_toolbox hardware/patches/slam-toolbox-headless.patch)
+    tar --no-xattrs -cf - -C "$payload" . | \
+      ssh "${ssh_options[@]}" "$host" "
+        set -eu
+        root='$remote_root'
+        revision='$revision'
+        if [ -e \"\$root\" ] && [ ! -f \"\$root/.sentinel-managed\" ]; then
+          echo 'Refusing to adopt an existing unmanaged remote directory.' >&2
+          exit 1
+        fi
+        mkdir -p \"\$root/releases\"
+        touch \"\$root/.sentinel-managed\"
+        staging=\$(mktemp -d \"\$root/.incoming.XXXXXX\")
+        trap 'rm -rf -- \"\$staging\"' EXIT
+        mkdir \"\$staging/source\"
+        tar -xf - -C \"\$staging/source\"
+        release=\"\$root/releases/\$revision\"
+        if [ -e \"\$release\" ]; then
+          diff -qr \"\$staging/source\" \"\$release/source\"
+        else
+          (cd \"\$staging\"; find source -type f -exec sha256sum {} + > SHA256SUMS)
+          mv \"\$staging\" \"\$release\"
+        fi
+        ln -sfn \"releases/\$revision\" \"\$root/current\"
+        echo \"Synced \$revision (base, navigation, exploration and headless SLAM; no motor code).\"
+      "
+    ;;
+  build|check)
+    action=$1
+    revision=$(committed_revision)
+    ssh "${ssh_options[@]}" "$host" \
+      "if [ \"\$(basename \"\$(readlink -f '$remote_root/current')\")\" != '$revision' ]; then
+         echo 'The Pi source differs from Mac HEAD; run tools/orangepi sync first.' >&2
+         exit 1
+       fi
+       bash '$remote_root/current/source/hardware/scripts/ros-workspace.sh' '$action'"
+    ;;
+  help|-h|--help)
+    echo 'Usage: tools/orangepi {sync-layout|build-layout|check-layout|inspect|sync|build|check}'
+    echo 'sync-layout: copy committed first-party source into the main Pi folder; reject Pi edits'
+    echo 'build-layout: build the first-party packages from the main src directory'
+    echo 'check-layout: verify installed packages and default launch without opening hardware'
+    echo 'inspect: read-only board, package, and attached-device inventory'
+    echo 'sync: copy committed hardware source; preserve prior revisions'
+    echo 'build: build navigation, exploration and headless SLAM natively on the Pi'
+    echo 'check: verify the built package, imports, and absence of simulation packages'
+    ;;
+  *)
+    echo "Unknown action: $1" >&2
+    exit 2
+    ;;
+esac

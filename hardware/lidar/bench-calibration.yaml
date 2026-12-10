@@ -1,0 +1,6 @@
+# Provisional for this A1M8 bench unit, 2026-09-22.
+# Fitted at 30/51 cm; independent 20 cm check. Wider ranges are unverified.
+# Evidence: docs/validation/rplidar-a1m8-2026-09-22.md
+lidar_range_offset:
+  ros__parameters:
+    offset_m: -0.010688720951361557

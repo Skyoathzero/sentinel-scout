@@ -1,0 +1,37 @@
+sentinel_maze_sim:
+  ros__parameters:
+    seed: 7
+    maze_columns: 6
+    maze_rows: 6
+    cell_size_m: 0.7
+    extra_openings: 2
+    firmware_acceleration_mm_s2: 1500.0
+    command_timeout_ms: 500
+    hold_until_released: true
+    command_linear_acceleration_m_s2: 0.5
+    command_angular_acceleration_rad_s2: 2.0
+    turn_efficiency: 0.97
+    body_radius_m: 0.13
+    scan_bins: 1080
+    scan_rate_hz: 6.6
+    scan_range_min_m: 0.15
+    scan_range_max_m: 12.0
+    scan_noise_m: 0.008
+    scan_dropout_fraction: 0.01
+    gyro_noise_rad_s: 0.002
+
+sentinel_motor_mirror:
+  ros__parameters:
+    standstill_duty: 23
+    duty_per_mm_s: 1.08
+    max_duty: 512
+    speed_gain: 2.0
+    min_speed_mm_s: 8.0
+    wheel_circumference_mm: 204.2
+    counts_per_turn: 937
+    encoder_forward_sign: [-1, 1, -1, 1]
+
+sentinel_maze_viewer:
+  ros__parameters:
+    http_port: 8766
+    hold_explorer_until_started: true

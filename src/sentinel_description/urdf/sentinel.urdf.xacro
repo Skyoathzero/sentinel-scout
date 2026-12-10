@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="sentinel_scout">
+  <xacro:property name="mounts" value="${xacro.load_yaml('$(find sentinel_description)/config/mounts.yaml')}"/>
+  <xacro:property name="chassis" value="${mounts['chassis']}"/>
+  <xacro:property name="laser" value="${mounts['laser']}"/>
+  <xacro:property name="imu" value="${mounts['imu']}"/>
+  <xacro:property name="body_height" value="${chassis['deck_top_above_floor_m'] - chassis['plate_bottom_above_floor_m']}"/>
+
+  <material name="printed_grey"><color rgba="0.55 0.55 0.58 1.0"/></material>
+  <material name="tyre_black"><color rgba="0.08 0.08 0.08 1.0"/></material>
+  <material name="sensor_blue"><color rgba="0.10 0.25 0.60 1.0"/></material>
+
+  <link name="base_link"/>
+
+  <link name="chassis">
+    <visual>
+      <geometry><box size="${chassis['plate_length_m']} ${chassis['plate_width_m']} ${body_height}"/></geometry>
+      <material name="printed_grey"/>
+    </visual>
+    <collision>
+      <geometry><box size="${chassis['plate_length_m']} ${chassis['plate_width_m']} ${body_height}"/></geometry>
+    </collision>
+  </link>
+  <joint name="base_link_to_chassis" type="fixed">
+    <parent link="base_link"/>
+    <child link="chassis"/>
+    <origin xyz="0 0 ${chassis['plate_bottom_above_floor_m'] + body_height / 2}" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:macro name="wheel" params="name front_sign left_sign">
+    <link name="${name}_wheel">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi / 2} 0 0"/>
+        <geometry><cylinder radius="${chassis['wheel_radius_m']}" length="${chassis['wheel_width_m']}"/></geometry>
+        <material name="tyre_black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi / 2} 0 0"/>
+        <geometry><cylinder radius="${chassis['wheel_radius_m']}" length="${chassis['wheel_width_m']}"/></geometry>
+      </collision>
+    </link>
+    <joint name="base_link_to_${name}_wheel" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_wheel"/>
+      <origin xyz="${front_sign * chassis['wheelbase_m'] / 2} ${left_sign * chassis['track_width_m'] / 2} ${chassis['wheel_radius_m']}" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+  <xacro:wheel name="front_left" front_sign="1" left_sign="1"/>
+  <xacro:wheel name="rear_left" front_sign="-1" left_sign="1"/>
+  <xacro:wheel name="front_right" front_sign="1" left_sign="-1"/>
+  <xacro:wheel name="rear_right" front_sign="-1" left_sign="-1"/>
+
+  <link name="laser">
+    <visual>
+      <geometry><cylinder radius="0.035" length="0.02"/></geometry>
+      <material name="sensor_blue"/>
+    </visual>
+  </link>
+  <joint name="base_link_to_laser" type="fixed">
+    <parent link="base_link"/>
+    <child link="laser"/>
+    <origin xyz="${laser['x_m']} ${laser['y_m']} ${chassis['deck_top_above_floor_m'] + laser['scan_plane_above_deck_m']}" rpy="0 0 ${laser['yaw_rad']}"/>
+  </joint>
+
+  <link name="imu_link"/>
+  <joint name="base_link_to_imu_link" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="${imu['x_m']} ${imu['y_m']} ${chassis['deck_top_above_floor_m'] + imu['above_deck_m']}" rpy="0 0 ${imu['yaw_rad']}"/>
+  </joint>
+</robot>

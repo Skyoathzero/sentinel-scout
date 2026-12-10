@@ -1,0 +1,7 @@
+sentinel_imu:
+  ros__parameters:
+    frame_id: imu_link
+    rate_hz: 50.0
+    orientation_covariance_diagonal: [0.0003, 0.0003, 0.0019]
+    angular_velocity_covariance_diagonal: [0.0003, 0.0003, 0.00006]
+    linear_acceleration_covariance_diagonal: [0.02, 0.02, 0.02]

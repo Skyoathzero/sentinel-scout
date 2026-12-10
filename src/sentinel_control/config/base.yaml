@@ -1,0 +1,20 @@
+sentinel_base_driver:
+  ros__parameters:
+    track_width_m: 0.164
+    wheel_circumference_mm: 204.2
+    counts_per_turn: 937
+    max_speed_m_s: 0.3
+    stamped_cmd_vel: true
+    odom_frame: odom
+    base_frame: base_link
+    odometry_variance:
+      position_m2: 0.01
+      heading_rad2: 0.25
+      forward_speed_m2_s2: 0.0025
+      sideways_speed_m2_s2: 0.0001
+      turn_rate_rad2_s2: 0.09
+    measured:
+      track_width: false
+      wheel_circumference: false
+      counts_per_turn: false
+      wheel_directions: false

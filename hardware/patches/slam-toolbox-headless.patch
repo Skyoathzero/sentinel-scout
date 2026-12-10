@@ -1,0 +1,224 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -38,14 +38,8 @@
+ find_package(bondcpp REQUIRED)
+ find_package(bond REQUIRED)
+ find_package(rclcpp_lifecycle REQUIRED)
+-find_package(rviz_common REQUIRED)
+-find_package(rviz_default_plugins REQUIRED)
+-find_package(rviz_ogre_vendor REQUIRED)
+-find_package(rviz_rendering REQUIRED)
+ find_package(interactive_markers REQUIRED)
+ 
+-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core Gui Widgets Test Concurrent)
+-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core Gui Widgets Test Concurrent)
+ 
+ find_package(rclcpp_components REQUIRED)
+ 
+@@ -73,18 +67,12 @@
+   bondcpp
+   bond
+   lifecycle_msgs
+-  rviz_common
+-  rviz_default_plugins
+-  rviz_ogre_vendor
+-  rviz_rendering
+   interactive_markers
+-  Qt${QT_VERSION_MAJOR}
+   rclcpp_components
+ )
+ 
+ set(libraries
+     toolbox_common
+-    SlamToolboxPlugin
+     ceres_solver_plugin
+     decentralized_multirobot_slam_toolbox
+     async_slam_toolbox
+@@ -98,13 +86,10 @@
+ find_package(Eigen3 REQUIRED)
+ find_package(CHOLMOD REQUIRED)
+ find_package(CSparse REQUIRED)
+-find_package(G2O REQUIRED)
+ find_package(LAPACK REQUIRED)
+-find_package(OpenMP REQUIRED)
+ find_package(Ceres REQUIRED COMPONENTS SuiteSparse)
+ 
+ set(CMAKE_INCLUDE_CURRENT_DIR ON)
+-add_definitions(-DQT_NO_KEYWORDS)
+ find_package(Boost REQUIRED serialization filesystem thread)
+ 
+ include_directories(include lib/karto_sdk/include
+@@ -137,49 +122,6 @@
+   DEPENDENCIES builtin_interfaces geometry_msgs std_msgs nav_msgs visualization_msgs sensor_msgs
+ )
+ 
+-#### rviz Plugin
+-qt_wrap_cpp(MOC_FILES rviz_plugin/slam_toolbox_rviz_plugin.hpp)
+-add_library(SlamToolboxPlugin SHARED
+-  rviz_plugin/slam_toolbox_rviz_plugin.cpp
+-  ${MOC_FILES})
+-target_link_libraries(SlamToolboxPlugin PUBLIC
+-  ${bond_TARGETS}
+-  ${builtin_interfaces_TARGETS}
+-  ${lifecycle_msgs_TARGETS}
+-  ${nav_msgs_TARGETS}
+-  ${sensor_msgs_TARGETS}
+-  ${std_msgs_TARGETS}
+-  ${std_srvs_TARGETS}
+-  ${visualization_msgs_TARGETS}
+-  bondcpp::bondcpp
+-  interactive_markers::interactive_markers
+-  message_filters::message_filters
+-  pluginlib::pluginlib
+-  Qt${QT_VERSION_MAJOR}::Widgets
+-  rclcpp::rclcpp
+-  rclcpp_components::component
+-  rclcpp_components::component_manager
+-  rclcpp_lifecycle::rclcpp_lifecycle
+-  rviz_common::rviz_common
+-  rviz_default_plugins::rviz_default_plugins
+-  rviz_rendering::rviz_rendering
+-  sensor_msgs::sensor_msgs_library
+-  tf2::tf2
+-  tf2_geometry_msgs::tf2_geometry_msgs
+-  tf2_ros::static_transform_broadcaster_node
+-  tf2_ros::tf2_ros
+-  tf2_sensor_msgs::tf2_sensor_msgs
+-)
+-target_include_directories(SlamToolboxPlugin PUBLIC
+-  ${OGRE_INCLUDE_DIRS}
+-)
+-target_link_libraries(SlamToolboxPlugin PUBLIC ${QT_LIBRARIES} rviz_common::rviz_common)
+-rosidl_get_typesupport_target(cpp_typesupport_target ${PROJECT_NAME} "rosidl_typesupport_cpp")
+-target_link_libraries(SlamToolboxPlugin PUBLIC "${cpp_typesupport_target}")
+-target_compile_definitions(SlamToolboxPlugin PUBLIC "PLUGINLIB__DISABLE_BOOST_FUNCTIONS")
+-target_compile_definitions(SlamToolboxPlugin PRIVATE "RVIZ_DEFAULT_PLUGINS_BUILDING_LIBRARY")
+-pluginlib_export_plugin_description_file(rviz_common rviz_plugins.xml)
+-
+ #### Ceres Plugin
+ add_library(ceres_solver_plugin solvers/ceres_solver.cpp)
+ target_link_libraries(ceres_solver_plugin PUBLIC
+@@ -199,9 +141,6 @@
+   rclcpp_components::component
+   rclcpp_components::component_manager
+   rclcpp_lifecycle::rclcpp_lifecycle
+-  rviz_common::rviz_common
+-  rviz_default_plugins::rviz_default_plugins
+-  rviz_rendering::rviz_rendering
+   sensor_msgs::sensor_msgs_library
+   tf2::tf2
+   tf2_geometry_msgs::tf2_geometry_msgs
+@@ -236,9 +175,6 @@
+   rclcpp_components::component
+   rclcpp_components::component_manager
+   rclcpp_lifecycle::rclcpp_lifecycle
+-  rviz_common::rviz_common
+-  rviz_default_plugins::rviz_default_plugins
+-  rviz_rendering::rviz_rendering
+   sensor_msgs::sensor_msgs_library
+   tf2::tf2
+   tf2_geometry_msgs::tf2_geometry_msgs
+@@ -329,14 +265,6 @@
+   RUNTIME DESTINATION lib/${PROJECT_NAME}
+ )
+ 
+-install(TARGETS SlamToolboxPlugin
+-  EXPORT SlamToolboxPlugin
+-  ARCHIVE DESTINATION lib
+-  LIBRARY DESTINATION lib
+-  RUNTIME DESTINATION bin
+-  INCLUDES DESTINATION include
+-)
+-
+ install(DIRECTORY include/
+   DESTINATION include
+ )
+@@ -350,7 +278,7 @@
+   DESTINATION share/${PROJECT_NAME}
+ )
+ 
+-install(FILES solver_plugins.xml rviz_plugins.xml
++install(FILES solver_plugins.xml
+   DESTINATION share
+ )
+ 
+@@ -358,5 +286,4 @@
+ ament_export_libraries(${libraries} kartoSlamToolbox)
+ ament_export_dependencies(${dependencies})
+ ament_export_dependencies(${dependencies} rosidl_default_runtime)
+-ament_export_targets(SlamToolboxPlugin HAS_LIBRARY_TARGET)
+ ament_package()
+--- a/package.xml
++++ b/package.xml
+@@ -24,28 +24,22 @@
+   <build_depend>tf2_sensor_msgs</build_depend>
+   <build_depend>visualization_msgs</build_depend>
+   <build_depend>std_srvs</build_depend>
+-  <build_depend>boost</build_depend>
++  <build_depend>libboost-filesystem-dev</build_depend>
++  <build_depend>libboost-serialization-dev</build_depend>
++  <build_depend>libboost-thread-dev</build_depend>
+   <build_depend>interactive_markers</build_depend>
+   <build_depend>std_msgs</build_depend>
+   <build_depend>suitesparse</build_depend>
+   <build_depend>liblapack-dev</build_depend>
+-  <build_depend>libomp-dev</build_depend>
+   <build_depend>libceres-dev</build_depend>
+   <build_depend>tf2_geometry_msgs</build_depend>
+   <build_depend>tbb</build_depend>
+-  <build_depend>libqt5-core</build_depend>
+-  <build_depend>libqt5-widgets</build_depend>
+-  <build_depend>qtbase5-dev</build_depend>
+   <build_depend>builtin_interfaces</build_depend>
+   <build_depend>rosidl_default_generators</build_depend>
+   <build_depend>lifecycle_msgs</build_depend>
+   <build_depend>bondcpp</build_depend>
+   <build_depend>bond</build_depend>
+   <build_depend>rclcpp_lifecycle</build_depend>
+-  <depend>rviz_common</depend>
+-  <depend>rviz_default_plugins</depend>
+-  <depend>rviz_ogre_vendor</depend>
+-  <depend>rviz_rendering</depend>
+   <depend>geometry_msgs</depend>
+   <exec_depend>eigen</exec_depend>
+   <exec_depend>pluginlib</exec_depend>
+@@ -58,17 +52,16 @@
+   <exec_depend>tf2_sensor_msgs</exec_depend>
+   <exec_depend>visualization_msgs</exec_depend>
+   <exec_depend>std_srvs</exec_depend>
+-  <exec_depend>boost</exec_depend>
++  <exec_depend>libboost-filesystem-dev</exec_depend>
++  <exec_depend>libboost-serialization-dev</exec_depend>
++  <exec_depend>libboost-thread-dev</exec_depend>
+   <exec_depend>interactive_markers</exec_depend>
+   <exec_depend>std_msgs</exec_depend>
+   <exec_depend>suitesparse</exec_depend>
+   <exec_depend>liblapack-dev</exec_depend>
+-  <exec_depend>libomp-dev</exec_depend>
+   <exec_depend>libceres-dev</exec_depend>
+   <exec_depend>tf2_geometry_msgs</exec_depend>
+   <exec_depend>tbb</exec_depend>
+-  <exec_depend>libqt5-core</exec_depend>
+-  <exec_depend>libqt5-widgets</exec_depend>
+   <exec_depend>nav2_map_server</exec_depend>
+   <exec_depend>builtin_interfaces</exec_depend>
+   <exec_depend>rosidl_default_generators</exec_depend>
+@@ -78,10 +71,6 @@
+   <exec_depend>rclcpp_lifecycle</exec_depend>
+   <exec_depend>rosidl_default_runtime</exec_depend>
+ 
+-  <exec_depend>libqt5-core</exec_depend>
+-  <exec_depend>libqt5-gui</exec_depend>
+-  <exec_depend>libqt5-opengl</exec_depend>
+-  <exec_depend>libqt5-widgets</exec_depend>
+ 
+   <test_depend>ament_cmake_gtest</test_depend>
+   <test_depend>launch</test_depend>
+@@ -96,7 +85,6 @@
+   <export>
+     <build_type>ament_cmake</build_type>
+     <slam_toolbox plugin="${prefix}/solver_plugins.xml" />
+-    <rviz_common plugin="${prefix}/rviz_plugins.xml"/>
+   </export>
+ 
+ </package>

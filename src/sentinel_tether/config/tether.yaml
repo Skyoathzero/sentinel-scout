@@ -1,0 +1,6 @@
+sentinel_tether:
+  ros__parameters:
+    installed: false
+    slack_factor: 1.1
+    map_frame: map
+    base_frame: base_link

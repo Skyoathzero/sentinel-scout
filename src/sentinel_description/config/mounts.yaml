@@ -1,0 +1,22 @@
+chassis:
+  plate_length_m: 0.200
+  plate_width_m: 0.130
+  plate_bottom_above_floor_m: 0.0125
+  deck_top_above_floor_m: 0.0715
+  wheelbase_m: 0.1376
+  track_width_m: 0.164
+  wheel_radius_m: 0.0325
+  wheel_width_m: 0.026
+laser:
+  x_m: 0.0638
+  y_m: 0.0
+  scan_plane_above_deck_m: 0.045
+  yaw_rad: 0.0
+  yaw_confirmed_on_robot: false
+imu:
+  x_m: -0.0105
+  y_m: 0.0
+  above_deck_m: 0.005
+  yaw_rad: 0.0
+  z_axis_up_confirmed_on_robot: true
+  yaw_confirmed_on_robot: false

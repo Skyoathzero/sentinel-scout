@@ -1,0 +1,4 @@
+wemos_serial_bridge:
+  ros__parameters:
+    port: /dev/ttyS7
+    baudrate: 115200

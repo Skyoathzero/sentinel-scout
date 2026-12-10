@@ -1,0 +1,63 @@
+--- status topics
+mission: data: state=idle reason=waiting_for_start crumbs=0 return_index=0
+gas:     
+tether:  
+mq pin:  data: 215
+gas ppm messages in 6 s: 0
+tether estimate messages in 4 s: 0
+explore switch: data: false
+--- start (must be refused by the self-check)
+
+during: data: state=self_check reason=self-check crumbs=0 return_index=0
+after:  data: state=idle reason=self-check_failed:_base_not_armed;_navigation_not_active;_battery_reads_787_mV,_allowed_9900_to_12900;_sensor_...
+base:   data: link=ready drive=disarmed firmware_identified=True speed_limit_mm_s=150 unmeasured=track_width,wheel_circumference
+--- manual log at rest
+
+
+sessions before=0 now=1 latest=/home/orangepi/sentinel-sessions/20261203T124750Z/
+total 44
+drwxr-xr-x 2 orangepi orangepi  4096 Dec  3 12:48 .
+drwxr-xr-x 3 orangepi orangepi  4096 Dec  3 12:47 ..
+-rw-r--r-- 1 orangepi orangepi    44 Dec  3 12:47 detections.csv
+-rw-r--r-- 1 orangepi orangepi  6314 Dec  3 12:48 map.pgm
+-rw-r--r-- 1 orangepi orangepi   125 Dec  3 12:48 map.yaml
+-rw-r--r-- 1 orangepi orangepi   824 Dec  3 12:48 readings.csv
+-rw-r--r-- 1 orangepi orangepi 16384 Dec  3 12:48 session.sqlite3
+--- readings.csv
+timestamp_utc,x_m,y_m,gas_ppm,tether_status,tether_out_estimate_m,battery_mv,mission_state
+2026-12-03T12:47:51.629Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:52.631Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:53.631Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:54.631Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:55.632Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:56.631Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:57.632Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:58.632Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:59.630Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:48:00.635Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:48:01.630Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:48:02.630Z,0.0,0.0,,not_installed,,787,manual
+--- sqlite
+readings (12, 0, 0, 'not_installed', 'not_installed')
+detections (0,)
+event ('2026-12-03T12:47:51.068Z', 'session started in /home/orangepi/sentinel-sessions/20261203T124750Z')
+event ('2026-12-03T12:48:03.302Z', 'manual log stopped after 12 rows')
+event ('2026-12-03T12:48:07.181Z', 'map saved')
+--- map
+image: map.pgm
+mode: trinary
+resolution: 0.050
+origin: [-0.577, -1.803, 0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196P5
+63 100
+--- mission node interfaces
+  Service Clients:     /bt_navigator/get_state: lifecycle_msgs/srv/GetState     /slam_toolbox/save_map: slam_toolbox/srv/SaveMap 
+  Publishers:     /explore/resume: std_msgs/msg/Bool     /mission/status: std_msgs/msg/String     /mission/trail: nav_msgs/msg/Path 
+--- problems
+77:[mission_node-15] [INFO] [1796301991.649576942] [sentinel_mission]: Mission ready and idle. It never arms the base: arm it yourself, then call /mission/start.
+79:[mission_node-15] [INFO] [1796302045.648671656] [sentinel_mission]: start: state=self_check reason=self-check crumbs=0 return_index=0
+80:[mission_node-15] [INFO] [1796302071.068243656] [sentinel_mission]: session started in /home/orangepi/sentinel-sessions/20261203T124750Z
+82:[mission_node-15] [INFO] [1796302083.301819478] [sentinel_mission]: manual log stopped after 12 rows
+101:[mission_node-15] [INFO] [1796302087.181678210] [sentinel_mission]: map saved

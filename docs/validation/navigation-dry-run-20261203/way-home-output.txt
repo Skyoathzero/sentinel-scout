@@ -1,0 +1,66 @@
+{
+ "far_point": [
+  0.03,
+  1.2,
+  1.2
+ ],
+ "path_poses": 70,
+ "route_points": [
+  [
+   0.4,
+   0.87
+  ],
+  [
+   0.42,
+   0.59
+  ],
+  [
+   0.41,
+   0.32
+  ],
+  [
+   0.16,
+   0.24
+  ],
+  [
+   0.0,
+   0.02
+  ]
+ ],
+ "server_ready": true,
+ "accepted": true,
+ "result": "still running after 25 s, cancelled",
+ "feedback": {
+  "messages": 2501,
+  "poses_remaining_first": 5,
+  "poses_remaining_last": 5,
+  "distance_last": 2.34
+ },
+ "cmd_vel": {
+  "messages": 252,
+  "nonzero": 250,
+  "max_forward_m_s": 0.136
+ },
+ "lines_to_esp32": {
+  "E": 496,
+  "S": 26,
+  "PING": 2
+ }
+}
+base: data: link=ready drive=disarmed firmware_identified=True spe
+--- navigator log
+      1 [bt_navigator-11] 	bt_navigator_navigate_through_poses_rclcpp_node lifecycle node launched. 
+      1 [bt_navigator-11] [ERROR] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+      1 [bt_navigator-11] [INFO] [bt_navigator]: Begin navigating from current location through 5 poses to (0.00, 0.02)
+      1 [bt_navigator-11] [INFO] [bt_navigator]: Creating navigator id navigate_through_poses of type nav2_bt_navigator::NavigateThroughPosesNavigator
+      1 [bt_navigator-11] [INFO] [bt_navigator]: Goal canceled
+      1 [bt_navigator-11] [INFO] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+      1 [bt_navigator-11] [INFO] [bt_navigator_navigate_through_poses_rclcpp_node]: 
+--- explorer with a resume message every second (old behaviour) for 25 s
+{"cmd_vel_messages": 217, "cmd_vel_nonzero": 216, "max_forward_m_s": 0.136, "lines_to_esp32": {"E": 487, "S": 25}, "explore_status": ["exploration_started", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress", "exploration_in_progress"], "navigate_goals_seen": 1, "base_status": "link=ready drive=disarmed firmware_identified=True speed_lim"}
+      1 [explore-1] [INFO] [explore_node]: Connected to move_base nav2 server
+     20 [explore-1] [INFO] [explore_node]: Exploration resuming.
+      1 [explore-1] [INFO] [explore_node]: Waiting for costmap to become available, topic: /map
+      1 [explore-1] [INFO] [explore_node]: Waiting to connect to move_base nav2 server
+still running: 0
+ROUTE_DRY_RUN_FINISHED

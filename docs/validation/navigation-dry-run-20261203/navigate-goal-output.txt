@@ -1,0 +1,94 @@
+base before: data: link=ready drive=disarmed firmware_identified=True speed_limit_mm_s=150 unmeasured=track_width,wheel_cir
+--- activating Nav2 (base stays disarmed, battery off)
+
+controller_server: Node not found
+planner_server: Node not found
+behavior_server: Node not found
+bt_navigator: Node not found
+--- dry run goal
+{
+ "costmap": {
+  "w": 60,
+  "h": 100,
+  "res": 0.05,
+  "lethal": 1116,
+  "unknown": 1809,
+  "free": 2061
+ },
+ "cost_under_robot": 65,
+ "goal": {
+  "x": 0.13,
+  "y": 1.19,
+  "cost": 0,
+  "dist": 1.2
+ },
+ "planner_server_ready": true,
+ "planned_path": {
+  "status": 4,
+  "poses": 210,
+  "length_m": 5.301,
+  "error_code": 0
+ },
+ "navigator_ready": true,
+ "navigate_goal_accepted": true,
+ "navigate_result": "still running after 45 s, cancelled",
+ "feedback": {
+  "messages": 4501,
+  "distance_first": 0.0,
+  "distance_last": 2.896,
+  "recoveries": 3
+ },
+ "cmd_vel": {
+  "messages": 436,
+  "max_forward_m_s": 0.15,
+  "min_forward_m_s": 0.0,
+  "max_turn_rad_s": 0.895,
+  "nonzero": 433
+ },
+ "lines_sent_to_esp32_during_goal": {
+  "E": 876,
+  "S": 45,
+  "PING": 4
+ },
+ "base_status": "link=ready drive=disarmed firmware_identified=True speed_limit_mm_s=150 unmeasured=track_width,wheel_circumference,counts_per_turn,wheel_directions battery_mv=787 fault=none"
+}
+--- explorer dry run (20 s)
+[explore-1] [INFO] [explore_node]: Waiting for costmap to become available, topic: /global_costmap/costmap
+[explore-1] [INFO] [explore_node]: Waiting to connect to move_base nav2 server
+[explore-1] [INFO] [explore_node]: Connected to move_base nav2 server
+[explore-1] [WARN] [explore_node]: No frontiers found, stopping.
+[explore-1] [INFO] [explore_node]: Exploration stopped.
+--- load
+load average: 2.73, 2.05, 1.42
+  13516 orangepi  20   0 1132204  84192  37488 D  54.5   0.7   1:06.59 imu_node
+  13514 orangepi  20   0 1127348  80828  36284 R  45.5   0.7   1:04.46 serial_+
+  13515 orangepi  20   0 1135928  87216  38192 S  36.4   0.7   0:57.04 base_dr+
+  13517 orangepi  20   0 1137604  48024  31768 S   9.1   0.4   0:16.65 ekf_node
+  13520 orangepi  20   0 1544768  66740  40372 S   9.1   0.5   0:22.78 control+
+  13522 orangepi  20   0 1157644  56072  35592 S   9.1   0.5   0:08.52 behavio+
+  13523 orangepi  20   0 1282404  86928  53520 S   9.1   0.7   0:24.57 bt_navi+
+  13524 orangepi  20   0 1223132  48504  31736 S   9.1   0.4   0:06.60 lifecyc+
+  13963 orangepi  20   0   24672   4856   2936 R   9.1   0.0   0:00.01 top
+base after: data: link=ready drive=disarmed firmware_identified=True speed_limit_mm_s=150 unmeasured=track_width,wheel_cir
+--- nav2 warnings and errors
+      7 [bt_navigator-11] [WARN] [bt_navigator_navigate_to_pose_rclcpp_node]: Node timed out while executing service call to is_path_valid.
+      3 [controller_server-8] [WARN] [controller_server]: [follow_path] [ActionServer] Aborting handle. error_code:105, error_msg:'Failed to make progress'.
+      3 [controller_server-8] [ERROR] [controller_server]: Failed to make progress
+      1 [planner_server-9] [WARN] [rclcpp]: [PathCalc] Path extraction exhausted: npath = 400, max_cycles = 400
+      1 [planner_server-9] [WARN] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle. error_code:208, error_msg:'GridBasedplugin failed to plan from (0.00, 0.00) [q: 0.00, 0.00, 0.00, 1.00] (yaw: 0
+      1 [planner_server-9] [WARN] [planner_server]: Planner loop missed its desired rate of 5.0000 Hz. Current loop rate is 1.5848 Hz Waited 0.630117s for costmap update.
+      1 [planner_server-9] [WARN] [planner_server]: Planner loop missed its desired rate of 5.0000 Hz. Current loop rate is 1.1607 Hz Waited 0.860140s for costmap update.
+      1 [planner_server-9] [WARN] [planner_server]: Planner loop missed its desired rate of 5.0000 Hz. Current loop rate is 1.1478 Hz Waited 0.870113s for costmap update.
+      1 [planner_server-9] [WARN] [planner_server]: Planner loop missed its desired rate of 5.0000 Hz. Current loop rate is 1.1474 Hz Waited 0.870498s for costmap update.
+      1 [planner_server-9] [WARN] [planner_server]: Planner loop missed its desired rate of 5.0000 Hz. Current loop rate is 1.1470 Hz Waited 0.870258s for costmap update.
+      1 [planner_server-9] [WARN] [planner_server]: Planner loop missed its desired rate of 5.0000 Hz. Current loop rate is 1.1350 Hz Waited 0.880141s for costmap update.
+      1 [planner_server-9] [WARN] [planner_server]: Planner loop missed its desired rate of 5.0000 Hz. Current loop rate is 1.1347 Hz Waited 0.880129s for costmap update.
+      1 [planner_server-9] [WARN] [planner_server]: Planner loop missed its desired rate of 5.0000 Hz. Current loop rate is 1.1219 Hz Waited 0.890156s for costmap update.
+      1 [planner_server-9] [WARN] [planner_server]: Planner loop missed its desired rate of 5.0000 Hz. Current loop rate is 1.0968 Hz Waited 0.910147s for costmap update.
+serial discards: 6
+--- shutting Nav2 down
+
+still running: 0
+
+stale DDS shared-memory files cleared
+DRY_RUN_FINISHED

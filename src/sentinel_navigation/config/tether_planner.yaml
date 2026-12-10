@@ -1,0 +1,14 @@
+planner_server:
+  ros__parameters:
+    GridBased:
+      plugin: "sentinel_tether_planner::TetherAwarePlanner"
+      tolerance: 0.25
+      use_astar: false
+      max_cycles_factor: 4
+      allow_unknown: true
+      tether_installed: false
+      tether_anchor_x: 0.0
+      tether_anchor_y: 0.0
+      tether_max_length_m: 10.0
+      tether_margin_m: 1.0
+      tether_slack_factor: 1.1

@@ -1,0 +1,10 @@
+sentinel_gas:
+  ros__parameters:
+    installed: false
+    calibrated: false
+    supply_mv: 5000
+    load_resistor_ohm: 20000.0
+    clean_air_resistance_ohm: 0.0
+    clean_air_ratio: 4.4
+    curve_a: 1012.7
+    curve_b: -2.786

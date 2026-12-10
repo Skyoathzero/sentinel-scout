@@ -1,0 +1,20 @@
+sentinel_mission:
+  ros__parameters:
+    sessions_directory: ~/sentinel-sessions
+    map_frame: map
+    base_frame: base_link
+    navigator_node: bt_navigator
+    limits:
+      self_check_timeout_ms: 10000
+      battery_min_mv: 9900
+      battery_max_mv: 12900
+      battery_return_mv: 10500
+      gas_threshold_ppm: 1000.0
+      confirm_dwell_ms: 5000
+      confirm_min_samples: 5
+      crumb_spacing_m: 0.25
+      max_crumbs: 4000
+      route_chunk: 12
+      route_retries: 2
+      tether_return_m: 9.0
+      log_period_ms: 1000

@@ -1,0 +1,5 @@
+<library path="sentinel_tether_planner">
+  <class type="sentinel_tether_planner::TetherAwarePlanner" base_class_type="nav2_core::GlobalPlanner">
+    <description>NavFn planning with a tether rule: the way home is always allowed, outward paths only while the tether has room.</description>
+  </class>
+</library>

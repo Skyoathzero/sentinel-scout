@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentinel Scout sensors</title>
+<style>
+  :root {
+    --paper: #f3f5f4; --ink: #17212b; --quiet: #6b7785; --rule: #d5dbdb; --ring: #dfe4e4;
+    --scan: #1d5fd1; --live: #1e8e5a; --stale: #b45309; --lost: #c81e1e;
+    --face-top: #ffffff; --face-side: #d9dfe2; --face-dark: #b9c2c8;
+    --axis-x: #d9363e; --axis-y: #2e9e5b; --axis-z: #2f6fde;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #10161c; --ink: #e7ecef; --quiet: #8a96a3; --rule: #26303a; --ring: #1f2831;
+      --scan: #6fa8ff; --live: #4cc38a; --stale: #f0a341; --lost: #ff6b6b;
+      --face-top: #e7ecef; --face-side: #7f8b96; --face-dark: #4c5762;
+      --axis-x: #ff6b72; --axis-y: #5fd08a; --axis-z: #6fa8ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.5 "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .page { max-width: 1320px; margin: 0 auto; padding: 20px 28px 28px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+  h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .status { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--quiet); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--quiet); flex: none; }
+  [data-link="live"] .status { color: var(--ink); }
+  [data-link="live"] .status .dot { background: var(--live); }
+  [data-link="lost"] .status { color: var(--lost); }
+  [data-link="lost"] .status .dot { background: var(--lost); }
+
+  main { display: grid; grid-template-columns: 3fr 2fr; }
+  .instrument { padding: 20px 0 8px; min-width: 0; }
+  .instrument + .instrument { padding-left: 28px; margin-left: 28px; border-left: 1px solid var(--rule); }
+  .heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 30px; }
+  h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  .choices { display: flex; gap: 2px; }
+  button {
+    font: inherit; font-size: 14px; color: var(--quiet); background: none; border: 0; border-bottom: 2px solid transparent;
+    padding: 2px 8px; cursor: pointer;
+  }
+  button:hover { color: var(--ink); }
+  button:focus-visible { outline: 2px solid var(--scan); outline-offset: 2px; }
+  button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .stage { width: min(100%, calc(100vh - 270px)); min-width: 240px; aspect-ratio: 1 / 1; margin-top: 6px; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .instrument[data-state]:not([data-state="live"]) canvas { opacity: 0.3; }
+  .reading { margin: 10px 0 0; font-size: 22px; line-height: 1.3; color: var(--quiet); }
+  .reading b { color: var(--ink); font-weight: 600; }
+  .reading span { margin-right: 22px; white-space: nowrap; }
+  .instrument[data-state="stale"] .reading { color: var(--stale); font-size: 17px; }
+  .instrument[data-state="off"] .reading, .instrument[data-state="frozen"] .reading { color: var(--lost); font-size: 17px; }
+  .instrument[data-state="waiting"] .reading { font-size: 17px; }
+  .detail { margin: 2px 0 0; font-size: 14px; color: var(--quiet); display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; min-height: 26px; }
+  .detail button { padding-left: 0; padding-right: 0; text-decoration: underline; text-underline-offset: 3px; border: 0; }
+
+  details { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--quiet); font-size: 15px; }
+  summary { cursor: pointer; color: var(--ink); width: fit-content; }
+  summary:focus-visible { outline: 2px solid var(--scan); outline-offset: 2px; }
+  details ul { margin: 10px 0 0; padding-left: 20px; max-width: 72ch; }
+  details li + li { margin-top: 4px; }
+
+  @media (max-width: 820px) {
+    .page { padding: 16px; }
+    main { grid-template-columns: 1fr; }
+    .instrument + .instrument { padding-left: 0; margin-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+    .stage { width: min(100%, 70vh); }
+  }
+</style>
+</head>
+<body data-link="connecting">
+<div class="page">
+  <header>
+    <h1>Sentinel Scout sensors</h1>
+    <div class="status" role="status"><span class="dot"></span><span id="linkText">Connecting to the Pi…</span></div>
+  </header>
+  <main>
+    <section class="instrument" id="scanPart" data-state="waiting">
+      <div class="heading">
+        <h2>What the LiDAR sees</h2>
+        <div class="choices" role="group" aria-label="How far to show">
+          <button data-range="2" aria-pressed="false">2 m</button>
+          <button data-range="4" aria-pressed="true">4 m</button>
+          <button data-range="8" aria-pressed="false">8 m</button>
+          <button data-range="12" aria-pressed="false">12 m</button>
+        </div>
+      </div>
+      <div class="stage"><canvas id="scanCanvas"></canvas></div>
+      <p class="reading" id="scanReading">Waiting for the first sweep.</p>
+      <p class="detail" id="scanDetail"></p>
+    </section>
+    <section class="instrument" id="imuPart" data-state="waiting">
+      <div class="heading"><h2>How the deck is tilted</h2></div>
+      <div class="stage"><canvas id="imuCanvas"></canvas></div>
+      <p class="reading" id="imuReading">Waiting for the first IMU reading.</p>
+      <p class="detail"><span id="imuDetail"></span><button id="levelButton">Use this pose as level</button><button id="clearLevelButton" hidden>Show the raw pose</button></p>
+    </section>
+  </main>
+  <details>
+    <summary>What am I looking at?</summary>
+    <ul>
+      <li>Left: the room from above. The triangle is the LiDAR, each ring is one metre, and each dot is a spot where the laser hit something. The circled dot is the nearest one.</li>
+      <li>The triangle points along the LiDAR's own 0° direction. Left and right are measured from it, not from the robot's front.</li>
+      <li>Right: a block that copies the IMU. Tilt or turn the top deck and it follows. Turn is counted from where the sensor pointed when it started, not from north, and it drifts slowly.</li>
+      <li>Both views show raw sensor output. Nothing is calibrated, and no map is being built.</li>
+      <li>A view fades when its data stops arriving, so a faded picture is old.</li>
+    </ul>
+  </details>
+</div>
+<script>
+const LINK_LOST_AFTER_MS = 1500;
+const IMU_STALE_AFTER_MS = 1000;
+const SCAN_STALE_AFTER_MS = 2000;
+const WALL_GAP_MM = 150;
+const SLAB = { x: 1.6, y: 1.0, z: 0.2 };
+const CAMERA = { azimuth: -35 * Math.PI / 180, elevation: 28 * Math.PI / 180, distance: 6 };
+
+const view = { rangeMetres: 4, lastMessageAt: null, imu: null, scan: null, ranges: null, level: null };
+const element = id => document.getElementById(id);
+
+function inks() {
+  const style = getComputedStyle(document.documentElement);
+  return name => style.getPropertyValue(name).trim();
+}
+
+function fitCanvas(canvas) {
+  const ratio = window.devicePixelRatio || 1;
+  const box = canvas.getBoundingClientRect();
+  const width = Math.max(1, Math.round(box.width * ratio));
+  const height = Math.max(1, Math.round(box.height * ratio));
+  if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+  const context = canvas.getContext('2d');
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  context.clearRect(0, 0, box.width, box.height);
+  return { context, width: box.width, height: box.height };
+}
+
+function seconds(ms) { return (ms / 1000).toFixed(1) + ' s'; }
+
+function nearestReturn(ranges) {
+  let best = null;
+  ranges.forEach((millimetres, degree) => { if (millimetres && (!best || millimetres < best.millimetres)) best = { millimetres, degree }; });
+  return best;
+}
+
+function sideWords(degree) {
+  const signed = degree > 180 ? degree - 360 : degree;
+  if (Math.abs(signed) <= 45) return 'ahead';
+  if (Math.abs(signed) >= 135) return 'behind';
+  return signed > 0 ? 'on the left' : 'on the right';
+}
+
+function drawScan(ink) {
+  const { context, width, height } = fitCanvas(element('scanCanvas'));
+  const centreX = width / 2, centreY = height / 2;
+  const scale = Math.min(width, height) / 2 / view.rangeMetres * 0.97;
+  const labelEvery = view.rangeMetres > 4 ? 2 : 1;
+  context.font = '12px "Avenir Next", Avenir, system-ui, sans-serif';
+  context.lineWidth = 1;
+  for (let ring = 1; ring <= view.rangeMetres; ring++) {
+    context.strokeStyle = ink('--ring');
+    context.beginPath(); context.arc(centreX, centreY, ring * scale, 0, Math.PI * 2); context.stroke();
+    if (ring % labelEvery === 0) { context.fillStyle = ink('--quiet'); context.fillText(ring + ' m', centreX + 6, centreY - ring * scale + 15); }
+  }
+  if (view.ranges) {
+    const points = view.ranges.map((millimetres, degree) => {
+      if (!millimetres) return null;
+      const angle = degree * Math.PI / 180, metres = millimetres / 1000;
+      return { x: centreX - Math.sin(angle) * metres * scale, y: centreY - Math.cos(angle) * metres * scale, millimetres };
+    });
+    context.strokeStyle = ink('--scan'); context.lineWidth = 2; context.lineCap = 'round';
+    context.beginPath();
+    for (let degree = 0; degree < points.length; degree++) {
+      const here = points[degree], next = points[(degree + 1) % points.length];
+      if (here && next && Math.abs(here.millimetres - next.millimetres) < WALL_GAP_MM) { context.moveTo(here.x, here.y); context.lineTo(next.x, next.y); }
+    }
+    context.stroke();
+    context.fillStyle = ink('--scan');
+    for (const point of points) { if (point) { context.beginPath(); context.arc(point.x, point.y, 1.6, 0, Math.PI * 2); context.fill(); } }
+    const nearest = nearestReturn(view.ranges);
+    if (nearest) {
+      const point = points[nearest.degree];
+      context.strokeStyle = ink('--ink'); context.lineWidth = 1.5;
+      context.beginPath(); context.arc(point.x, point.y, 7, 0, Math.PI * 2); context.stroke();
+    }
+  }
+  context.fillStyle = ink('--ink');
+  context.beginPath(); context.moveTo(centreX, centreY - 11); context.lineTo(centreX + 7, centreY + 7); context.lineTo(centreX - 7, centreY + 7); context.closePath(); context.fill();
+}
+
+function multiply(a, b) {
+  return [
+    a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+    a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+    a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+    a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
+  ];
+}
+const conjugate = q => [-q[0], -q[1], -q[2], q[3]];
+function rotate(q, v) { const r = multiply(multiply(q, [v[0], v[1], v[2], 0]), conjugate(q)); return [r[0], r[1], r[2]]; }
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+function unit(v) { const length = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / length, v[1] / length, v[2] / length]; }
+
+function shownQuaternion() {
+  if (!view.imu || !view.imu.quaternion) return null;
+  return view.level ? multiply(conjugate(view.level), view.imu.quaternion) : view.imu.quaternion;
+}
+
+function eulerDegrees(q) {
+  const [x, y, z, w] = q, toDegrees = 180 / Math.PI;
+  return {
+    roll: Math.atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y)) * toDegrees,
+    pitch: Math.asin(Math.max(-1, Math.min(1, 2 * (w * y - z * x)))) * toDegrees,
+    turn: Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)) * toDegrees,
+  };
+}
+
+function drawImu(ink) {
+  const { context, width, height } = fitCanvas(element('imuCanvas'));
+  const towardCamera = [Math.cos(CAMERA.elevation) * Math.cos(CAMERA.azimuth), Math.cos(CAMERA.elevation) * Math.sin(CAMERA.azimuth), Math.sin(CAMERA.elevation)];
+  const forward = towardCamera.map(part => -part);
+  const right = unit(cross(forward, [0, 0, 1]));
+  const up = cross(right, forward);
+  const zoom = Math.min(width, height) * 0.36;
+  const project = v => {
+    const shrink = CAMERA.distance / (CAMERA.distance + dot(v, forward));
+    return { x: width / 2 + dot(v, right) * zoom * shrink, y: height * 0.47 - dot(v, up) * zoom * shrink, depth: dot(v, forward) };
+  };
+  context.strokeStyle = ink('--ring'); context.lineWidth = 1;
+  context.beginPath();
+  for (let step = 0; step <= 72; step++) {
+    const angle = step / 72 * Math.PI * 2, spot = project([Math.cos(angle) * 1.3, Math.sin(angle) * 1.3, -0.7]);
+    if (step === 0) context.moveTo(spot.x, spot.y); else context.lineTo(spot.x, spot.y);
+  }
+  context.stroke();
+  const q = shownQuaternion();
+  if (!q) return;
+  const half = [SLAB.x / 2, SLAB.y / 2, SLAB.z / 2];
+  const corners = [];
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) corners.push(rotate(q, [sx * half[0], sy * half[1], sz * half[2]]));
+  const faces = [
+    { corners: [4, 5, 7, 6], tone: '--face-side' }, { corners: [0, 2, 3, 1], tone: '--face-dark' },
+    { corners: [2, 6, 7, 3], tone: '--face-side' }, { corners: [0, 1, 5, 4], tone: '--face-dark' },
+    { corners: [1, 3, 7, 5], tone: '--face-top' }, { corners: [0, 4, 6, 2], tone: '--face-dark' },
+  ];
+  const drawn = faces.map(face => {
+    const spots = face.corners.map(index => project(corners[index]));
+    return { spots, tone: face.tone, depth: spots.reduce((sum, spot) => sum + spot.depth, 0) / 4 };
+  }).sort((a, b) => b.depth - a.depth);
+  context.lineJoin = 'round';
+  for (const face of drawn) {
+    context.fillStyle = ink(face.tone); context.strokeStyle = ink('--ink'); context.lineWidth = 1.25;
+    context.beginPath(); face.spots.forEach((spot, index) => index ? context.lineTo(spot.x, spot.y) : context.moveTo(spot.x, spot.y)); context.closePath(); context.fill(); context.stroke();
+  }
+  const origin = project(rotate(q, [0, 0, half[2]]));
+  const axes = [
+    { tip: [1.2, 0, half[2]], tone: '--axis-x', name: 'x' },
+    { tip: [0, 0.9, half[2]], tone: '--axis-y', name: 'y' },
+    { tip: [0, 0, half[2] + 0.75], tone: '--axis-z', name: 'z' },
+  ];
+  context.font = '600 13px "Avenir Next", Avenir, system-ui, sans-serif';
+  context.lineCap = 'round';
+  for (const axis of axes) {
+    const tip = project(rotate(q, axis.tip));
+    context.strokeStyle = ink(axis.tone); context.fillStyle = ink(axis.tone); context.lineWidth = 2;
+    context.beginPath(); context.moveTo(origin.x, origin.y); context.lineTo(tip.x, tip.y); context.stroke();
+    context.fillText(axis.name, tip.x + 6, tip.y + 4);
+  }
+}
+
+function degrees(value) { return (Math.abs(value) < 0.05 ? 0 : value).toFixed(1).replace('-', '−') + '°'; }
+
+function describeScan(linked) {
+  const part = element('scanPart'), reading = element('scanReading'), detail = element('scanDetail'), scan = view.scan;
+  detail.textContent = '';
+  if (!linked) { part.dataset.state = 'frozen'; reading.textContent = 'This picture is frozen. It will move again when the Pi answers.'; return; }
+  if (scan.status === 'unavailable') { part.dataset.state = 'off'; reading.textContent = 'The LiDAR is not available: ' + scan.error; return; }
+  if (scan.age_ms === null) { part.dataset.state = 'waiting'; reading.textContent = 'Waiting for the first sweep. Check that the LiDAR head is spinning.'; return; }
+  if (scan.age_ms > SCAN_STALE_AFTER_MS) { part.dataset.state = 'stale'; reading.textContent = 'No sweep for ' + seconds(scan.age_ms) + '. The LiDAR has stopped sending.'; return; }
+  part.dataset.state = 'live';
+  const nearest = view.ranges ? nearestReturn(view.ranges) : null;
+  reading.innerHTML = nearest ? 'Nearest object <b>' + (nearest.millimetres / 1000).toFixed(2) + ' m</b> away, ' + sideWords(nearest.degree) : 'Nothing in range';
+  detail.textContent = scan.points + ' points in the last sweep, ' + scan.rate_hz.toFixed(1) + ' sweeps a second';
+}
+
+function describeImu(linked) {
+  const part = element('imuPart'), reading = element('imuReading'), detail = element('imuDetail'), imu = view.imu;
+  detail.textContent = '';
+  if (!linked) { part.dataset.state = 'frozen'; reading.textContent = 'This picture is frozen. It will move again when the Pi answers.'; return; }
+  if (imu.status === 'unavailable') { part.dataset.state = 'off'; reading.textContent = 'The IMU is not available: ' + imu.error; return; }
+  if (imu.age_ms === null) { part.dataset.state = 'waiting'; reading.textContent = 'Waiting for the first IMU reading. Check that the IMU node is running.'; return; }
+  if (imu.age_ms > IMU_STALE_AFTER_MS) { part.dataset.state = 'stale'; reading.textContent = 'No reading for ' + seconds(imu.age_ms) + '. The IMU node has stopped sending.'; return; }
+  part.dataset.state = 'live';
+  const angles = eulerDegrees(shownQuaternion());
+  reading.innerHTML = '<span>Roll <b>' + degrees(angles.roll) + '</b></span><span>Pitch <b>' + degrees(angles.pitch) + '</b></span><span>Turn <b>' + degrees(angles.turn) + '</b></span>';
+  const turning = imu.angular_velocity ? Math.hypot(...imu.angular_velocity) * 180 / Math.PI : null;
+  detail.textContent = imu.rate_hz.toFixed(0) + ' readings a second' + (turning === null ? '' : ', turning at ' + turning.toFixed(0) + '° a second') + (view.level ? ', measured from your level pose' : '');
+}
+
+function describe() {
+  if (view.lastMessageAt === null) return;
+  const quietFor = performance.now() - view.lastMessageAt;
+  const linked = quietFor < LINK_LOST_AFTER_MS;
+  document.body.dataset.link = linked ? 'live' : 'lost';
+  element('linkText').textContent = linked ? 'Live' : 'Connection to the Pi lost ' + seconds(quietFor) + ' ago. Reconnecting.';
+  describeScan(linked);
+  describeImu(linked);
+  element('clearLevelButton').hidden = !view.level;
+}
+
+function receive(message) {
+  const data = JSON.parse(message.data);
+  view.lastMessageAt = performance.now();
+  view.imu = data.imu;
+  view.scan = data.scan;
+  if (data.scan.ranges_mm) view.ranges = data.scan.ranges_mm;
+}
+
+function connect() {
+  const source = new EventSource('/events');
+  source.onmessage = receive;
+  source.onerror = () => { if (source.readyState === EventSource.CLOSED) setTimeout(connect, 2000); };
+}
+
+function frame() {
+  const ink = inks();
+  describe();
+  drawScan(ink);
+  drawImu(ink);
+  requestAnimationFrame(frame);
+}
+
+document.querySelectorAll('button[data-range]').forEach(button => button.addEventListener('click', () => {
+  view.rangeMetres = Number(button.dataset.range);
+  document.querySelectorAll('button[data-range]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+}));
+element('levelButton').addEventListener('click', () => { if (view.imu && view.imu.quaternion) view.level = view.imu.quaternion.slice(); });
+element('clearLevelButton').addEventListener('click', () => { view.level = null; });
+
+connect();
+frame();
+</script>
+</body>
+</html>

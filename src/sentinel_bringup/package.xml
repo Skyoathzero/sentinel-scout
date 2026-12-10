@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>sentinel_bringup</name>
+  <version>0.1.0</version>
+  <description>Top-level launch: composes the base, IMU, fusion, LiDAR, SLAM, Nav2 and exploration layers.</description>
+  <maintainer email="aozora@todo.todo">aozora</maintainer>
+  <license>TODO: License declaration</license>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>sentinel_serial</exec_depend>
+  <exec_depend>sentinel_description</exec_depend>
+  <exec_depend>sentinel_control</exec_depend>
+  <exec_depend>sentinel_imu</exec_depend>
+  <exec_depend>sentinel_localization</exec_depend>
+  <exec_depend>sentinel_navigation</exec_depend>
+  <exec_depend>sentinel_mission</exec_depend>
+  <exec_depend>sentinel_gas</exec_depend>
+  <exec_depend>sentinel_tether</exec_depend>
+  <exec_depend>sllidar_ros2</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

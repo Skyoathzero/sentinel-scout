@@ -1,0 +1,18 @@
+nav2 active nodes: 16 activation lines; bt: 1
+{"cmd_vel_messages": 358, "cmd_vel_nonzero": 356, "max_forward_m_s": 0.15, "lines_to_esp32": {"E": 796, "S": 40}, "explore_status": ["exploration_started"], "navigate_goals_seen": 1, "base_status": "link=ready drive=disarmed firmware_identified=True speed_lim"}
+--- explorer log
+      1 [explore-1] [INFO] [explore_node]: Waiting for costmap to become available, topic: /map
+      1 [explore-1] [INFO] [explore_node]: Waiting to connect to move_base nav2 server
+      1 [explore-1] [INFO] [explore_node]: Connected to move_base nav2 server
+      2 [explore-1] [ERROR] [explore_node]: Goal was REJECTED by the action server
+--- nav2 warnings and errors
+      2 [controller_server-8] [WARN] [controller_server]: [follow_path] [ActionServer] Aborting handle. error_code:105, error_msg:'Failed to make progress'.
+      2 [controller_server-8] [ERROR] [controller_server]: Failed to make progress
+      2 [bt_navigator-11] [ERROR] [bt_navigator]: Requested navigation from navigate_to_pose while another navigator is processing, rejecting request.
+      1 [controller_server-8] [WARN] [controller_server]: Control loop missed its desired rate of N Hz. Current loop rate is N Hz. Waited Ns for costmap update.
+      1 [bt_navigator-11] [WARN] [bt_navigator_navigate_to_pose_rclcpp_node]: Path validation failed. Invalid pose indices: [53]
+      1 [bt_navigator-11] [WARN] [bt_navigator_navigate_to_pose_rclcpp_node]: Node timed out while executing service call to is_path_valid.
+serial discards: 0
+still running: 1
+  14299 bash /tmp/pi_explore_dry_run.sh
+EXPLORE_DRY_RUN_FINISHED

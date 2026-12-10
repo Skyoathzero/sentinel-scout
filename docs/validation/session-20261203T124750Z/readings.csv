@@ -1,0 +1,13 @@
+timestamp_utc,x_m,y_m,gas_ppm,tether_status,tether_out_estimate_m,battery_mv,mission_state
+2026-12-03T12:47:51.629Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:52.631Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:53.631Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:54.631Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:55.632Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:56.631Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:57.632Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:58.632Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:47:59.630Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:48:00.635Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:48:01.630Z,0.0,0.0,,not_installed,,787,manual
+2026-12-03T12:48:02.630Z,0.0,0.0,,not_installed,,787,manual
