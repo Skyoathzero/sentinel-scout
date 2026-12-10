@@ -35,16 +35,16 @@ flowchart LR
     I[BNO080 IMU]
     E[Wheel encoders]
   end
-  subgraph PI[Orange Pi 4 Pro, ROS 2]
-    F[EKF: wheels + IMU]
+  subgraph PI["Orange Pi 4 Pro, ROS 2"]
+    F["EKF: wheels + IMU"]
     S[SLAM Toolbox]
-    N[Nav2 + tether-aware planner]
+    N["Nav2 + tether-aware planner"]
     X[explore_lite]
-    M[Mission: explore, confirm, return]
+    M["Mission: explore, confirm, return"]
     B[Base driver]
   end
   subgraph MCU[ESP32]
-    C[Motor firmware: soft start, watchdog, speed loop]
+    C["Motor firmware: soft start, watchdog, speed loop"]
   end
   L --> S
   I --> F
@@ -105,7 +105,7 @@ Legend: ✅ works on the robot or bench · 🚧 written and checked, not finishe
 | ESP32 motor firmware (`hardware/motor-control`) | 🚧 | Runs on the robot. Drives all four motors and reads all four encoders in open loop. **Closed-loop speed control is not validated**: the encoder signs do not match the wiring yet. Bench stages 2 to 5 are not done. No distance sensor is read. |
 | LiDAR bring-up (`hardware/lidar`) | ✅ | Scans on the Orange Pi. Its mounting direction in the robot model is not confirmed on the robot. |
 | IMU driver (`src/sentinel_imu`) | ✅ | Publishes orientation at 50 Hz. Its yaw direction in the robot model is not confirmed on the robot. |
-| Base driver (`src/sentinel_control`) | 🚧 | Checked against its laws. Used in the dry run and the maze run. Track width and wheel circumference are not measured. |
+| Base driver (`src/sentinel_control`) | 🚧 | Checked against its laws. Used in the dry run on the robot; the maze simulator reuses its core. Track width and wheel circumference are not measured. |
 | Wheel and IMU fusion (`src/sentinel_localization`) | 🚧 | Runs at rest and in simulation. Not validated while moving. |
 | SLAM, Nav2, exploration (`src/sentinel_navigation`) | 🚧 | Planned and commanded on the real sensors with the base disarmed, and explored the simulated maze. **The robot has not driven on the floor.** |
 | Mission and session logger (`src/sentinel_mission`) | 🚧 | Checked against 13 laws. The logger wrote one session with the rover at rest. No mission has run on the robot. |
@@ -186,6 +186,6 @@ Sentinel Scout adalah micro-rover ber-tether untuk memetakan ruang sempit dan me
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+Apache License 2.0. See [LICENSE](LICENSE). The two files in `hardware/patches` are changes to SLAM Toolbox and sllidar_ros2 and keep the licences of those projects.
 
 Built by team Shade Grown Green Tea with support from the MIS Student Grant 2026.

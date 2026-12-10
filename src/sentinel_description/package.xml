@@ -3,8 +3,8 @@
   <name>sentinel_description</name>
   <version>0.1.0</version>
   <description>Robot model: chassis from the CAD, sensor mounts with their confirmation state.</description>
-  <maintainer email="aozora@todo.todo">aozora</maintainer>
-  <license>TODO: License declaration</license>
+  <maintainer email="Skyoathzero@users.noreply.github.com">Shade Grown Green Tea</maintainer>
+  <license>Apache-2.0</license>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>ament_index_python</exec_depend>

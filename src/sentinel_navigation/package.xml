@@ -4,8 +4,8 @@
   <name>sentinel_navigation</name>
   <version>0.0.0</version>
   <description>SLAM Toolbox, Nav2 and frontier exploration launchers with this robot's parameters.</description>
-  <maintainer email="aozora@todo.todo">aozora</maintainer>
-  <license>TODO: License declaration</license>
+  <maintainer email="Skyoathzero@users.noreply.github.com">Shade Grown Green Tea</maintainer>
+  <license>Apache-2.0</license>
 
   <exec_depend>nav2_controller</exec_depend>
   <exec_depend>nav2_planner</exec_depend>

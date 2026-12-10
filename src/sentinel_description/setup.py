@@ -16,9 +16,9 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='aozora',
-    maintainer_email='aozora@todo.todo',
+    maintainer='Shade Grown Green Tea',
+    maintainer_email='Skyoathzero@users.noreply.github.com',
     description='Robot model: chassis from the CAD, sensor mounts with their confirmation state.',
-    license='TODO: License declaration',
+    license='Apache-2.0',
     extras_require={'test': ['pytest']},
 )

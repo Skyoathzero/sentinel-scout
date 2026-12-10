@@ -15,9 +15,9 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='aozora',
-    maintainer_email='aozora@todo.todo',
+    maintainer='Shade Grown Green Tea',
+    maintainer_email='Skyoathzero@users.noreply.github.com',
     description='Explore, Confirm, Return mission: law-checked core, ROS node, SQLite and CSV session log.',
-    license='TODO: License declaration',
+    license='Apache-2.0',
     entry_points={'console_scripts': ['mission_node = sentinel_mission.mission_node:main']},
 )

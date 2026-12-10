@@ -16,10 +16,10 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='aozora',
-    maintainer_email='aozora@todo.todo',
+    maintainer='Shade Grown Green Tea',
+    maintainer_email='Skyoathzero@users.noreply.github.com',
     description='Seeded 2D maze simulator that stands in for the LiDAR, IMU and base, with a motor mirror and a web viewer.',
-    license='TODO: License declaration',
+    license='Apache-2.0',
     entry_points={'console_scripts': [
         'sim_node = sentinel_sim.sim_node:main',
         'mirror_node = sentinel_sim.mirror_node:main',

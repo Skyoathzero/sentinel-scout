@@ -3,8 +3,8 @@
   <name>sentinel_mission</name>
   <version>0.1.0</version>
   <description>Explore, Confirm, Return mission: law-checked core, ROS node, SQLite and CSV session log.</description>
-  <maintainer email="aozora@todo.todo">aozora</maintainer>
-  <license>TODO: License declaration</license>
+  <maintainer email="Skyoathzero@users.noreply.github.com">Shade Grown Green Tea</maintainer>
+  <license>Apache-2.0</license>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>std_srvs</exec_depend>

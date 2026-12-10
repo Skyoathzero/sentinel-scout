@@ -30,10 +30,10 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='aozora',
-    maintainer_email='aozora@todo.todo',
+    maintainer='Shade Grown Green Tea',
+    maintainer_email='Skyoathzero@users.noreply.github.com',
     description='SLAM Toolbox, Nav2 and frontier exploration with this robot parameters',
-    license='TODO: License declaration',
+    license='Apache-2.0',
     extras_require={
         'test': [
             'pytest',

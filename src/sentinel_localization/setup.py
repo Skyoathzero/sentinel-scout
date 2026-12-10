@@ -16,9 +16,9 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='aozora',
-    maintainer_email='aozora@todo.todo',
+    maintainer='Shade Grown Green Tea',
+    maintainer_email='Skyoathzero@users.noreply.github.com',
     description='Wheel odometry and IMU fusion with robot_localization; owns odom to base_link.',
-    license='TODO: License declaration',
+    license='Apache-2.0',
     extras_require={'test': ['pytest']},
 )

@@ -3,8 +3,8 @@
   <name>sentinel_sim</name>
   <version>0.1.0</version>
   <description>Seeded 2D maze simulator that stands in for the LiDAR, IMU and base, with a motor mirror and a web viewer.</description>
-  <maintainer email="aozora@todo.todo">aozora</maintainer>
-  <license>TODO: License declaration</license>
+  <maintainer email="Skyoathzero@users.noreply.github.com">Shade Grown Green Tea</maintainer>
+  <license>Apache-2.0</license>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>rclpy</exec_depend>

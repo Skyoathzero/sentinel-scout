@@ -3,8 +3,8 @@
   <name>sentinel_tether</name>
   <version>0.1.0</version>
   <description>Estimate of the tether length paid out, from the breadcrumb trail of the mission; silent until a tether is installed.</description>
-  <maintainer email="aozora@todo.todo">aozora</maintainer>
-  <license>TODO: License declaration</license>
+  <maintainer email="Skyoathzero@users.noreply.github.com">Shade Grown Green Tea</maintainer>
+  <license>Apache-2.0</license>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>nav_msgs</exec_depend>

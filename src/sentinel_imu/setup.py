@@ -15,9 +15,9 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='aozora',
-    maintainer_email='aozora@todo.todo',
+    maintainer='Shade Grown Green Tea',
+    maintainer_email='Skyoathzero@users.noreply.github.com',
     description='BNO08x reader over raw I2C publishing sensor_msgs/Imu on /imu/data.',
-    license='TODO: License declaration',
+    license='Apache-2.0',
     entry_points={'console_scripts': ['imu_node = sentinel_imu.imu_node:main']},
 )

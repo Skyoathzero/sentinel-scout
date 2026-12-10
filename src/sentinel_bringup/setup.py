@@ -16,9 +16,9 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='aozora',
-    maintainer_email='aozora@todo.todo',
+    maintainer='Shade Grown Green Tea',
+    maintainer_email='Skyoathzero@users.noreply.github.com',
     description='Top-level launch: composes the base, IMU, fusion, LiDAR, SLAM, Nav2 and exploration layers.',
-    license='TODO: License declaration',
+    license='Apache-2.0',
     extras_require={'test': ['pytest']},
 )

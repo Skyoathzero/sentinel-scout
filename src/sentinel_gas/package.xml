@@ -3,8 +3,8 @@
   <name>sentinel_gas</name>
   <version>0.1.0</version>
   <description>MQ-4 gas reading in ppm from the sensor pin of the motor controller; silent until installed and calibrated.</description>
-  <maintainer email="aozora@todo.todo">aozora</maintainer>
-  <license>TODO: License declaration</license>
+  <maintainer email="Skyoathzero@users.noreply.github.com">Shade Grown Green Tea</maintainer>
+  <license>Apache-2.0</license>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>launch</exec_depend>

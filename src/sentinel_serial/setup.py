@@ -16,10 +16,10 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='aozora',
-    maintainer_email='aozora@todo.todo',
+    maintainer='Shade Grown Green Tea',
+    maintainer_email='Skyoathzero@users.noreply.github.com',
     description='UART transport and the Wemos PING/PONG teaching node.',
-    license='TODO: License declaration',
+    license='Apache-2.0',
     extras_require={'test': ['pytest']},
     entry_points={'console_scripts': ['serial_bridge = sentinel_serial.serial_bridge:main']},
 )

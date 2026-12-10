@@ -15,9 +15,9 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='aozora',
-    maintainer_email='aozora@todo.todo',
+    maintainer='Shade Grown Green Tea',
+    maintainer_email='Skyoathzero@users.noreply.github.com',
     description='Estimate of the tether length paid out, from the breadcrumb trail of the mission; silent until a tether is installed.',
-    license='TODO: License declaration',
+    license='Apache-2.0',
     entry_points={'console_scripts': ['tether_node = sentinel_tether.tether_node:main']},
 )

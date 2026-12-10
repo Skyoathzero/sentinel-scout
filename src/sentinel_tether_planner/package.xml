@@ -3,7 +3,7 @@
   <name>sentinel_tether_planner</name>
   <version>0.1.0</version>
   <description>Nav2 global planner plugin: NavFn paths checked against the tether length.</description>
-  <maintainer email="aozora@todo.todo">aozora</maintainer>
+  <maintainer email="Skyoathzero@users.noreply.github.com">Shade Grown Green Tea</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>geometry_msgs</depend>
