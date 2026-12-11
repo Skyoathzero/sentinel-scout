@@ -1,0 +1,18 @@
+{
+ "kind": "3dp",
+ "name": "Clamp tab",
+ "source": "clamp_tab.step",
+ "qty": 2,
+ "options": {
+  "process": "fdm",
+  "material": "pla",
+  "color": "black"
+ },
+ "features": {
+  "volume_cm3": 0.2,
+  "area_cm2": 3.0,
+  "size_x_mm": 14.0,
+  "size_y_mm": 8.0,
+  "size_z_mm": 2.5
+ }
+}

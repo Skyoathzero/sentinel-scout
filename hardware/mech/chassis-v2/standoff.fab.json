@@ -1,0 +1,18 @@
+{
+ "kind": "3dp",
+ "name": "Standoff 50 mm",
+ "source": "standoff.step",
+ "qty": 4,
+ "options": {
+  "process": "fdm",
+  "material": "pla",
+  "color": "black"
+ },
+ "features": {
+  "volume_cm3": 4.0,
+  "area_cm2": 21.2,
+  "size_x_mm": 50.0,
+  "size_y_mm": 14.0,
+  "size_z_mm": 14.0
+ }
+}

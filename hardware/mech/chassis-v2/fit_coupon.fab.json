@@ -1,0 +1,19 @@
+{
+ "kind": "3dp",
+ "name": "Fit-test coupon",
+ "source": "fit_coupon.step",
+ "qty": 1,
+ "options": {
+  "process": "fdm",
+  "material": "pla",
+  "color": "black"
+ },
+ "features": {
+  "volume_cm3": 24.2,
+  "area_cm2": 259.5,
+  "size_x_mm": 152.0,
+  "size_y_mm": 84.0,
+  "size_z_mm": 2.0
+ },
+ "order": false
+}

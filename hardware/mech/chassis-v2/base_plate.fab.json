@@ -1,0 +1,18 @@
+{
+ "kind": "3dp",
+ "name": "Base plate",
+ "source": "base_plate.step",
+ "qty": 1,
+ "options": {
+  "process": "fdm",
+  "material": "pla",
+  "color": "black"
+ },
+ "features": {
+  "volume_cm3": 118.1,
+  "area_cm2": 552.1,
+  "size_x_mm": 200.0,
+  "size_y_mm": 130.0,
+  "size_z_mm": 13.5
+ }
+}

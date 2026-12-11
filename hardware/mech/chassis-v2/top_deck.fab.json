@@ -1,0 +1,18 @@
+{
+ "kind": "3dp",
+ "name": "Top deck",
+ "source": "top_deck.step",
+ "qty": 1,
+ "options": {
+  "process": "fdm",
+  "material": "pla",
+  "color": "black"
+ },
+ "features": {
+  "volume_cm3": 96.3,
+  "area_cm2": 538.9,
+  "size_x_mm": 200.0,
+  "size_y_mm": 130.0,
+  "size_z_mm": 10.0
+ }
+}

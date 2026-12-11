@@ -79,6 +79,7 @@ hardware/
   sim/                  scripts that start the simulated maze run on the Pi
   viewer/               live browser view of LiDAR and IMU
   scripts/              Orange Pi provisioning and build helpers
+  mech/chassis-v2/      printed chassis: STEP, STL, FreeCAD scripts, assembly guide
 src/                    ROS 2 packages
   sentinel_bringup/       one layered launch file for the whole robot
   sentinel_description/   robot model and measured sensor mounts
@@ -103,6 +104,7 @@ Legend: ✅ works on the robot or bench · 🚧 written and checked, not finishe
 | Part | State | Where it stands |
 |---|---|---|
 | ESP32 motor firmware (`hardware/motor-control`) | 🚧 | Runs on the robot. Drives all four motors and reads all four encoders in open loop. **Closed-loop speed control is not validated**: the encoder signs do not match the wiring yet. Bench stages 2 to 5 are not done. No distance sensor is read. |
+| Printed chassis v2 (`hardware/mech/chassis-v2`) | ✅ | Six printed parts as STEP and STL, with the FreeCAD scripts that build them. Printed, and the rover is built on them. The assembly model still shows the first electronics layout (perfboard, emergency stop, gas sensor), not the driver board now fitted. **The electrical schematic and the bill of materials are not published yet.** |
 | LiDAR bring-up (`hardware/lidar`) | ✅ | Scans on the Orange Pi. Its mounting direction in the robot model is not confirmed on the robot. |
 | IMU driver (`src/sentinel_imu`) | ✅ | Publishes orientation at 50 Hz. Its yaw direction in the robot model is not confirmed on the robot. |
 | Base driver (`src/sentinel_control`) | 🚧 | Checked against its laws. Used in the dry run on the robot; the maze simulator reuses its core. Track width and wheel circumference are not measured. |
@@ -164,7 +166,7 @@ Flashing, wiring and the serial protocol are in [`hardware/motor-control/README.
 - Four JGA25-370 12 V motors with Hall encoders
 - One 4-channel TB6612FNG driver board
 - 3S LiPo, 2200 mAh
-- 3D-printed chassis, 200 × 130 mm plates
+- 3D-printed chassis, 200 × 130 mm plates ([CAD files](hardware/mech/chassis-v2))
 
 Not fitted yet: tether spool, gas sensor, emergency stop, battery voltage sense.
 
@@ -182,7 +184,7 @@ Nav2 1.5.1, [SLAM Toolbox](https://github.com/SteveMacenski/slam_toolbox), `expl
 
 ## Ringkasan (Bahasa Indonesia)
 
-Sentinel Scout adalah micro-rover ber-tether untuk memetakan ruang sempit dan mencari kebocoran gas tanpa GPS maupun koneksi nirkabel. Repositori ini berisi firmware ESP32, paket ROS 2, plugin Nav2 tether-aware, dan catatan uji. Per 11 Desember 2026 rover sudah terakit, keempat motor dan encoder bekerja, dan perangkat lunak navigasinya menjelajahi labirin simulasi sampai tuntas pada 4 dari 5 percobaan. Rover belum diuji berjalan di lantai, dan tether serta sensor gas belum terpasang. Bagian yang belum selesai ditandai pada tabel di atas.
+Sentinel Scout adalah micro-rover ber-tether untuk memetakan ruang sempit dan mencari kebocoran gas tanpa GPS maupun koneksi nirkabel. Repositori ini berisi firmware ESP32, paket ROS 2, plugin Nav2 tether-aware, berkas CAD sasis (STEP dan STL), dan catatan uji. Skematik elektrik dan BoM belum diunggah. Per 11 Desember 2026 rover sudah terakit, keempat motor dan encoder bekerja, dan perangkat lunak navigasinya menjelajahi labirin simulasi sampai tuntas pada 4 dari 5 percobaan. Rover belum diuji berjalan di lantai, dan tether serta sensor gas belum terpasang. Bagian yang belum selesai ditandai pada tabel di atas.
 
 ## License
 

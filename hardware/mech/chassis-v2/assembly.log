@@ -1,0 +1,24 @@
+== key numbers (mm)
+wheelbase 137.6, track (wheel centres) 164.0
+lidar scan plane z 107.0, Orange Pi top z 87.6, E-stop top z 79.8
+== interferences between solid parts (volume > 1 mm3)
+interferences found: 0
+== cables passing through solid parts (> 3 mm3; a few mm3 is a cable end touching its terminal)
+  BT1_plus_to_F1 x F1_Holder_15A : 8.2 mm3
+  BT1_minus_to_Wago x TB1_Wago_221_415 : 7.1 mm3
+  F1_to_SW1 x F1_Holder_15A : 8.2 mm3
+  F2_to_J1_pin1 x F2_Holder_7A5 : 7.6 mm3
+  F3_to_J1_pin2 x F3_Holder_7A5 : 7.6 mm3
+  Q1_to_F4 x F4_Holder_5A : 7.4 mm3
+  F4_to_buck x F4_Holder_5A : 7.8 mm3
+  F4_to_buck x F3_Holder_7A5 : 4.5 mm3
+  Wago_to_J1_pin3 x TB1_Wago_221_415 : 7.1 mm3
+  Wago_to_buck_minus x TB1_Wago_221_415 : 7.1 mm3
+cable clashes: 10
+== screws: anything a screw runs into, other than the part it threads into
+screws: 41 modelled, 0 clashes
+assembly box 190.0 x 202.6 x 124.5
+exported 354 objects
+base level: exported 237 objects
+detail_perfboard 141 objects
+detail_power 97 objects
